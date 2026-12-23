@@ -18,9 +18,14 @@ direnv allow
 just deploy ~/Projects/study.py mnist-study
 ```
 
-Use a cluster context with `pods/exec` access in `marimo`. The command
-checks the upload before replacing the page. It does not create a version
-or Git tag. Use `release` for versioned software.
+`just deploy` runs `topf` in the Nix shell from `~/Projects/infra`.
+Your account needs SOPS access to the Talos secrets. The temporary kubeconfig
+expires after five minutes. The command removes it on exit.
+If you set `KUBECONFIG`, the command uses it instead. That context needs
+`pods/exec` access in `marimo`.
+
+The command checks the upload before it replaces the page. It does not
+create a version or Git tag.
 
 ## Local development
 

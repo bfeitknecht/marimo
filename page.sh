@@ -34,6 +34,25 @@ if [[ $action == preview ]]; then
 fi
 [[ $action == deploy ]] || exit 1
 
+if [[ -z ${KUBECONFIG:-} ]]; then
+    talos=$HOME/Projects/infra/talos
+    if [[ ! -f $talos/topf.yaml ]]; then
+        echo "Clone infra to ~/Projects/infra or set KUBECONFIG." >&2
+        exit 1
+    fi
+    config=$tmp/.kubeconfig
+    (
+        umask 077
+        cd "$talos"
+        nix develop .. -c topf kubeconfig --validity 5m > "$config"
+    )
+    if [[ ! -s $config ]]; then
+        echo "topf returned an empty kubeconfig." >&2
+        exit 1
+    fi
+    export KUBECONFIG=$config
+fi
+
 digest=$(sha256sum < "$page")
 # Verify the upload outside the web root before replacing the live page.
 # shellcheck disable=SC2016 # The pod expands these variables.
