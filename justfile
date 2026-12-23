@@ -3,14 +3,15 @@ default:
 
 page := trim_start_match(invocation_directory(), justfile_directory() + "/")
 
-edit name=page:
-    bash page.sh edit {{ quote(name) }}
+edit notebook=page:
+    bash page.sh edit {{ quote(notebook) }}
 
-preview name=page:
-    bash page.sh preview {{ quote(name) }}
+preview notebook=page slug="":
+    bash page.sh preview {{ quote(notebook) }} {{ quote(slug) }}
 
-deploy name=page:
-    bash page.sh deploy {{ quote(name) }}
+# Publish one page without a version or Git tag.
+deploy notebook=page slug="":
+    bash page.sh deploy {{ quote(notebook) }} {{ quote(slug) }}
 
 check:
     nixfmt --check flake.nix
