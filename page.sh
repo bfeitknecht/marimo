@@ -22,6 +22,26 @@ if [[ ! $name =~ ^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$ ]]; then
     exit 1
 fi
 
+renew_hint() {
+    echo "$1" >&2
+    echo 'Renew from the marimo repo in Nushell:' >&2
+    echo "  nu -c 'cd ../infra/talos; umask rwx------ | ignore; let cfg = (nix develop .. -c topf kubeconfig); \$cfg | save -f ../kubeconfig'" >&2
+    exit 1
+}
+
+if [[ $action == deploy ]]; then
+    if [[ ! -s ${KUBECONFIG:-} || ! -r ${KUBECONFIG:-} ]]; then
+        renew_hint "Missing, empty or unreadable kubeconfig: ${KUBECONFIG:-../infra/kubeconfig}"
+    fi
+    if ! kubectl --kubeconfig="$KUBECONFIG" --request-timeout=10s auth whoami >/dev/null; then
+        renew_hint "Cluster login failed. Check Tailscale. The certificate may have expired."
+    fi
+    if ! kubectl -n marimo --request-timeout=10s auth can-i create pods/exec --quiet; then
+        echo "Deployment requires pods/exec access in the marimo namespace." >&2
+        exit 1
+    fi
+fi
+
 tmp=$(mktemp -d)
 trap 'rm -r "$tmp"' EXIT
 mkdir "$tmp/$name"
@@ -33,25 +53,6 @@ if [[ $action == preview ]]; then
     exit
 fi
 [[ $action == deploy ]] || exit 1
-
-if [[ -z ${KUBECONFIG:-} ]]; then
-    talos=$HOME/Projects/infra/talos
-    if [[ ! -f $talos/topf.yaml ]]; then
-        echo "Clone infra to ~/Projects/infra or set KUBECONFIG." >&2
-        exit 1
-    fi
-    config=$tmp/.kubeconfig
-    (
-        umask 077
-        cd "$talos"
-        nix develop .. -c topf kubeconfig --validity 5m > "$config"
-    )
-    if [[ ! -s $config ]]; then
-        echo "topf returned an empty kubeconfig." >&2
-        exit 1
-    fi
-    export KUBECONFIG=$config
-fi
 
 digest=$(sha256sum < "$page")
 # Verify the upload outside the web root before replacing the live page.

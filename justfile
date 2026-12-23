@@ -1,3 +1,5 @@
+export KUBECONFIG := justfile_directory() / ".." / "infra" / "kubeconfig"
+
 default:
     @just --list
 

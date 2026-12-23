@@ -18,11 +18,16 @@ direnv allow
 just deploy ~/Projects/study.py mnist-study
 ```
 
-`just deploy` runs `topf` in the Nix shell from `~/Projects/infra`.
-Your account needs SOPS access to the Talos secrets. The temporary kubeconfig
-expires after five minutes. The command removes it on exit.
-If you set `KUBECONFIG`, the command uses it instead. That context needs
-`pods/exec` access in `marimo`.
+Like `exhib`, the justfile sets `KUBECONFIG` to `../infra/kubeconfig`.
+Deployment checks cluster access before export. It needs `pods/exec`
+access in `marimo`.
+
+If the file is missing or the certificate expires, renew it from this
+checkout. The infra flake supplies `topf` and `sops`.
+
+```nu
+nu -c 'cd ../infra/talos; umask rwx------ | ignore; let cfg = (nix develop .. -c topf kubeconfig); $cfg | save -f ../kubeconfig'
+```
 
 The command checks the upload before it replaces the page. It does not
 create a version or Git tag.
