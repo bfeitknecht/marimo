@@ -23,4 +23,4 @@ check:
     ruff check wave surprisal.py
     uv run --locked marimo check --strict wave/app.py surprisal.py
     uv run --locked wave/app.py
-    uv run --locked surprisal.py
+    uv run --locked python surprisal.py

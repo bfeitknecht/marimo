@@ -1,3 +1,8 @@
+# /// script
+# [tool.marimo.display]
+# theme = "system"
+# ///
+
 import marimo
 
 __generated_with = "0.26.1"
@@ -28,7 +33,7 @@ def _(mo):
     mo.iframe(
         r"""
     <!doctype html>
-    <html lang="en" data-theme="THEME">
+    <html lang="en">
     <meta charset="utf-8">
     <style>
       :root {
@@ -36,10 +41,12 @@ def _(mo):
         --paper:#fff; --ink:#162034; --muted:#475569; --rule:#dce1ea;
         --green:#006554; --mint:#e4f8f0; --red:#aa3520; --peach:#fff0e6;
       }
-      :root[data-theme=dark] {
-        color-scheme: dark;
-        --paper:#17191d; --ink:#f5f6fb; --muted:#c2c9d5; --rule:#404651;
-        --green:#74eed1; --mint:#10352e; --red:#ffae8d; --peach:#402723;
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --paper:#17191d; --ink:#f5f6fb; --muted:#c2c9d5; --rule:#404651;
+          --green:#74eed1; --mint:#10352e; --red:#ffae8d; --peach:#402723;
+        }
       }
       * { box-sizing:border-box }
       body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,sans-serif; -webkit-text-size-adjust:100% }
@@ -194,7 +201,7 @@ def _(mo):
       };
     </script>
     </html>
-    """.replace("THEME", mo.app_meta().theme),
+    """,
         height="530px",
     )
 
