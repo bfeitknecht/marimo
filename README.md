@@ -19,24 +19,27 @@ skip the copy step. Use `uv add` for local Python dependencies.
 rex new mnist-preview --cwd (pwd) -- nix develop -c just preview
 ```
 
-Open `http://127.0.0.1:8080` on the preview host. Restart the preview after edits.
+Open `http://127.0.0.1:8080/mnist-study/` on the preview host. Restart the preview after edits.
 Check the controls here. The browser downloads Pyodide and packages from
 external hosts. Some native Python packages cannot run in WebAssembly.
 Use public URLs with CORS for data. The browser can read the notebook source.
 
 ## Publish
 
-Use the cluster context with access to `whimsy`. Sign in to GHCR with
-package write access. On macOS, use `docker` in place of `podman`.
+Use a cluster context with `pods/exec` access in `marimo`.
 
 ```nu
-podman login ghcr.io -u bfeitknecht
 just deploy
 ```
 
-Run `just deploy` again to update the same URL. The command builds a
-static Caddy image from a fresh export. It pushes the image to GHCR.
-Knative creates a revision and scales it to zero when idle.
+Run `just deploy` again to update the same URL. The command sends one
+HTML file to the shared server. It checks the upload before replacing the page.
+The public directory at <https://marimo.0xbf.ch/> lists all published pages.
+
+Use <https://marimohub.internal/> for private work on the LAN or Tailscale.
+Sign in through Authentik. Download a finished notebook as `app.py` and
+preview it here before publishing. Hub runs Python in the cluster. Public
+pages use the browser and cannot access Hub files or credentials.
 
 From the repository root, pass the folder name: `just preview wave` or
 `just deploy mnist-study`. Run `just check` to check the tools and example.

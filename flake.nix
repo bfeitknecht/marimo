@@ -12,9 +12,9 @@
         {
           default = pkgs.mkShell {
             packages = with pkgs; [
-              jq
+              coreutils
               just
-              kn
+              kubectl
               nixfmt
               python313
               ruff

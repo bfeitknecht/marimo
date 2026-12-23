@@ -13,37 +13,27 @@ if [[ $action == edit ]]; then
     exec uv run --locked marimo edit --headless "$app"
 fi
 
-if [[ $action == deploy ]]; then
-    services=$(kn service list -n whimsy -o json)
-    owner=$(jq -r --arg name "$name" '
-        .items[] | select(.metadata.name == $name) |
-        .metadata.labels["app.kubernetes.io/managed-by"] // "unknown"
-    ' <<< "$services")
-    if [[ -n $owner && $owner != marimo-pages ]]; then
-        echo "Another app owns $name.0xbf.ch." >&2
-        exit 1
-    fi
-fi
-
 tmp=$(mktemp -d)
 trap 'rm -r "$tmp"' EXIT
-uv run --locked marimo export html-wasm "$app" --mode run --no-show-code -o "$tmp/site"
+mkdir "$tmp/$name"
+page=$tmp/$name/index.html
+uv run --locked marimo export html-wasm "$app" --single-file --mode run --no-show-code -o "$page"
 if [[ $action == preview ]]; then
-    python -m http.server 8080 --bind 127.0.0.1 --directory "$tmp/site"
+    echo "http://127.0.0.1:8080/$name/"
+    python -m http.server 8080 --bind 127.0.0.1 --directory "$tmp"
     exit
 fi
 [[ $action == deploy ]] || exit 1
 
-engine=podman
-if [[ $(uname) == Darwin ]]; then engine=docker; fi
-repo=ghcr.io/bfeitknecht/marimo-$name
-image=$repo:$(date -u +%Y%m%d%H%M%S)-$$
-"$engine" build --platform linux/amd64 -f Dockerfile -t "$image" "$tmp/site"
-"$engine" push "$image"
-if [[ -z $owner ]]; then
-    kn service create "$name" -n whimsy --image "$image" --port 8080 \
-        --label app.kubernetes.io/managed-by=marimo-pages
-else
-    kn service update "$name" -n whimsy --image "$image"
-fi
-echo "https://$name.0xbf.ch"
+digest=$(sha256sum < "$page")
+# Verify the upload outside the web root before replacing the live page.
+# shellcheck disable=SC2016 # The pod expands these variables.
+kubectl -n marimo exec -i deployment/marimo -- sh -eu -c '
+    upload=$(mktemp /data/upload.XXXXXXXX)
+    trap "rm -f $upload" EXIT
+    cat > "$upload"
+    echo "$2  $upload" | sha256sum -c -
+    mkdir -p "/data/public/$1"
+    mv "$upload" "/data/public/$1/index.html"
+' sh "$name" "${digest%% *}" < "$page"
+echo "https://marimo.0xbf.ch/$name/"
