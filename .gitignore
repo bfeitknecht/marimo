@@ -1,0 +1,6 @@
+.direnv/
+.venv/
+.ruff_cache/
+__marimo__/
+__pycache__/
+dist/
