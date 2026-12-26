@@ -1,8 +1,3 @@
-# /// script
-# [tool.marimo.display]
-# theme = "system"
-# ///
-
 import marimo
 
 __generated_with = "0.26.1"

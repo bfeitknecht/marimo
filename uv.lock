@@ -195,7 +195,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "marimo" }]
+requires-dist = [{ name = "marimo", specifier = ">=0.26.1,<0.27" }]
 
 [[package]]
 name = "markdown"

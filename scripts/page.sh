@@ -3,21 +3,29 @@ set -euo pipefail
 
 action=$1
 app=$2
+slug_pattern='^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$'
 if [[ $app == *.py ]]; then
+    if [[ $app != */* && ! -e $app ]]; then
+        app=notebooks/$app
+    fi
     file=${app##*/}
     name=${3:-${file%.py}}
-elif [[ $app =~ ^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$ ]]; then
+elif [[ $app =~ $slug_pattern ]]; then
     name=${3:-$app}
-    app=$app/app.py
+    app=notebooks/$app.py
 else
-    echo "Pass a notebook.py path or a page folder." >&2
+    echo "Pass a slug or a path to a Python notebook." >&2
     exit 1
 fi
 if [[ $action == edit ]]; then
     mkdir -p -- "$(dirname -- "$app")"
     exec uv run --locked marimo edit --headless -- "$app"
 fi
-if [[ ! $name =~ ^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$ ]]; then
+if [[ ! -f $app ]]; then
+    echo "Notebook not found: $app" >&2
+    exit 1
+fi
+if [[ ! $name =~ $slug_pattern ]]; then
     echo "Pass a page name after the path, e.g. mnist-study." >&2
     exit 1
 fi
@@ -49,7 +57,7 @@ page=$tmp/$name/index.html
 uv run --locked marimo export html-wasm --single-file --mode run --no-show-code --no-execute -o "$page" -- "$app"
 if [[ $action == preview ]]; then
     echo "http://127.0.0.1:8080/$name/"
-    python -m http.server 8080 --bind 127.0.0.1 --directory "$tmp"
+    uv run --locked python -m http.server 8080 --bind 127.0.0.1 --directory "$tmp"
     exit
 fi
 [[ $action == deploy ]] || exit 1

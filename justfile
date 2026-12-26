@@ -3,25 +3,28 @@ export KUBECONFIG := justfile_directory() / ".." / "infra" / "kubeconfig"
 default:
     @just --list
 
-page := trim_start_match(invocation_directory(), justfile_directory() + "/")
+# List notebook slugs.
+list:
+    @for path in notebooks/*.py; do basename "$path" .py; done
 
-edit notebook=page:
-    bash page.sh edit {{ quote(notebook) }}
+# Create or edit a notebook.
+edit notebook:
+    bash scripts/page.sh edit {{ quote(notebook) }}
 
-preview notebook=page slug="":
-    bash page.sh preview {{ quote(notebook) }} {{ quote(slug) }}
+# Serve a browser preview of the WASM export.
+preview notebook slug="":
+    bash scripts/page.sh preview {{ quote(notebook) }} {{ quote(slug) }}
 
 # Publish one page without a version or Git tag.
-deploy notebook=page slug="":
-    bash page.sh deploy {{ quote(notebook) }} {{ quote(slug) }}
+deploy notebook slug="":
+    bash scripts/page.sh deploy {{ quote(notebook) }} {{ quote(slug) }}
 
+# Check the project and run each notebook.
 check:
     nixfmt --check flake.nix
     just --unstable --fmt --check
-    shellcheck page.sh
-    ruff format --check wave surprisal.py jepa.py
-    ruff check wave surprisal.py jepa.py
-    uv run --locked marimo check --strict wave/app.py surprisal.py jepa.py
-    uv run --locked wave/app.py
-    uv run --locked python surprisal.py
-    uv run --locked python jepa.py
+    shellcheck scripts/*.sh
+    ruff format --check notebooks
+    ruff check notebooks
+    uv run --locked marimo check --strict notebooks/*.py
+    for path in notebooks/*.py; do uv run --locked python "$path" || exit 1; done

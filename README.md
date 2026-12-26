@@ -1,5 +1,33 @@
 # Marimo pages
 
+Each file in `notebooks/` is one page. The filename sets the URL slug.
+For example, `notebooks/jepa.py` publishes to `https://marimo.0xbf.ch/jepa/`.
+All notebooks share `pyproject.toml` and `uv.lock`.
+
+## Local development
+
+```nu
+cd ~/Projects/marimo
+direnv allow
+uv sync --locked
+just list
+```
+
+Use `just edit <slug>` to create or edit a notebook. Run servers in Rex:
+
+```nu
+rex new jepa-edit --cwd (pwd) -- nix develop -c just edit jepa
+rex new jepa-preview --cwd (pwd) -- nix develop -c just preview jepa
+```
+
+Use the editor URL from the Rex terminal. Open `http://127.0.0.1:8080/jepa/`
+on the preview host. Restart the preview after edits.
+
+Use `uv add` for dependencies. Run `just check` to check and run all notebooks.
+Test the controls in the preview. The browser downloads Pyodide and packages
+from external hosts. Some native Python packages cannot run in WebAssembly.
+Use public URLs with CORS for data. The browser can read the notebook source.
+
 ## From Hub
 
 Save the notebook at <https://marimohub.internal/>. Click **Deploy** in the
@@ -9,12 +37,11 @@ This publishes the latest saved code. Workspace files stay in Hub.
 
 ## From a local file
 
-Use this checkout for all notebooks. Pass any Python notebook path.
-The filename sets the page name. An optional second argument overrides it.
+Pass a slug or a Python notebook path. An optional second argument overrides
+the page name.
 
 ```nu
-cd ~/Projects/marimo
-direnv allow
+just deploy jepa
 just deploy ~/Projects/study.py mnist-study
 ```
 
@@ -32,19 +59,4 @@ nu -c 'cd ../infra/talos; umask rwx------ | ignore; let cfg = (nix develop .. -c
 The command checks the upload before it replaces the page. It does not
 create a version or Git tag.
 
-## Local development
-
-```nu
-rex new mnist-edit --cwd (pwd) -- nix develop -c just edit ~/Projects/study.py
-rex new mnist-preview --cwd (pwd) -- nix develop -c just preview ~/Projects/study.py mnist-study
-```
-
-Use the editor URL from the Rex terminal. Use `uv add` for local dependencies.
-Open `http://127.0.0.1:8080/mnist-study/` on the preview host. Restart the preview after edits.
-Check the controls here. The browser downloads Pyodide and packages from
-external hosts. Some native Python packages cannot run in WebAssembly.
-Use public URLs with CORS for data. The browser can read the notebook source.
-
 The public directory at <https://marimo.0xbf.ch/> lists all published pages.
-For a folder with `app.py`, pass its name: `just preview wave`.
-Run `just check` to check the tools and example.
