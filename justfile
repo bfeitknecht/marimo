@@ -19,8 +19,9 @@ check:
     nixfmt --check flake.nix
     just --unstable --fmt --check
     shellcheck page.sh
-    ruff format --check wave surprisal.py
-    ruff check wave surprisal.py
-    uv run --locked marimo check --strict wave/app.py surprisal.py
+    ruff format --check wave surprisal.py jepa.py
+    ruff check wave surprisal.py jepa.py
+    uv run --locked marimo check --strict wave/app.py surprisal.py jepa.py
     uv run --locked wave/app.py
     uv run --locked python surprisal.py
+    uv run --locked python jepa.py
