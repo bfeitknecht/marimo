@@ -1,7 +1,7 @@
 # Marimo pages
 
 Each file in `notebooks/` is one page. The filename sets the URL slug.
-For example, `notebooks/jepa.py` publishes to `https://marimo.0xbf.ch/jepa/`.
+For example, `notebooks/surprisal.py` publishes to `https://marimo.0xbf.ch/surprisal/`.
 All notebooks share `pyproject.toml` and `uv.lock`.
 
 ## Local development
@@ -16,11 +16,11 @@ just list
 Use `just edit <slug>` to create or edit a notebook. Run servers in Rex:
 
 ```nu
-rex new jepa-edit --cwd (pwd) -- nix develop -c just edit jepa
-rex new jepa-preview --cwd (pwd) -- nix develop -c just preview jepa
+rex new surprisal-edit --cwd (pwd) -- nix develop -c just edit surprisal
+rex new surprisal-preview --cwd (pwd) -- nix develop -c just preview surprisal
 ```
 
-Use the editor URL from the Rex terminal. Open `http://127.0.0.1:8080/jepa/`
+Use the editor URL from the Rex terminal. Open `http://127.0.0.1:8080/surprisal/`
 on the preview host. Restart the preview after edits.
 
 Use `uv add` for dependencies. Run `just check` to check and run all notebooks.
@@ -41,7 +41,7 @@ Pass a slug or a Python notebook path. An optional second argument overrides
 the page name.
 
 ```nu
-just deploy jepa
+just deploy surprisal
 just deploy ~/Projects/study.py mnist-study
 ```
 
