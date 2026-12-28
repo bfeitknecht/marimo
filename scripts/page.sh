@@ -57,7 +57,7 @@ page=$tmp/$name/index.html
 uv run --locked marimo export html-wasm --single-file --mode run --no-show-code --no-execute -o "$page" -- "$app"
 if [[ $action == preview ]]; then
     echo "http://127.0.0.1:8080/$name/"
-    uv run --locked python -m http.server 8080 --bind 127.0.0.1 --directory "$tmp"
+    miniserve --index index.html --interfaces 127.0.0.1 --port 8080 "$tmp"
     exit
 fi
 [[ $action == deploy ]] || exit 1

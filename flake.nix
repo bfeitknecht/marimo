@@ -15,6 +15,7 @@
               coreutils
               just
               kubectl
+              miniserve
               nixfmt
               python313
               ruff
