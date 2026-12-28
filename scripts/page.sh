@@ -50,17 +50,37 @@ if [[ $action == deploy ]]; then
     fi
 fi
 
+export_page() {
+    uv run --locked marimo export html-wasm --single-file --mode run --no-show-code --no-execute --force -o "$1" -- "$app"
+}
+
 tmp=$(mktemp -d)
 trap 'rm -r "$tmp"' EXIT
 mkdir "$tmp/$name"
 page=$tmp/$name/index.html
-uv run --locked marimo export html-wasm --single-file --mode run --no-show-code --no-execute -o "$page" -- "$app"
 if [[ $action == serve ]]; then
-    echo "http://127.0.0.1:8080/$name/"
-    static-web-server --host 127.0.0.1 --port 8080 --root "$tmp"
+    port=${4:-8080}
+    preview() {
+        touch "$tmp/stamp"
+        export_page "$tmp/new.html" || return
+        # The page asks each second if its file changed.
+        cat >>"$tmp/new.html" <<'HTML'
+<script>(()=>{let v;setInterval(async()=>{try{const n=(await fetch("",{method:"HEAD",cache:"no-store"})).headers.get("last-modified");if(v&&n&&n!==v)location.reload();v=n||v}catch{}},1000)})()</script>
+HTML
+        mv "$tmp/new.html" "$page"
+    }
+    preview
+    while sleep 1; do
+        if [[ $app -nt $tmp/stamp ]]; then preview || true; fi
+    done &
+    watcher=$!
+    trap 'kill "$watcher"; rm -r "$tmp"' EXIT
+    echo "http://127.0.0.1:$port/$name/"
+    static-web-server --host 127.0.0.1 --port "$port" --root "$tmp"
     exit
 fi
 [[ $action == deploy ]] || exit 1
+export_page "$page"
 
 digest=$(sha256sum < "$page")
 # Verify the upload outside the web root before replacing the live page.

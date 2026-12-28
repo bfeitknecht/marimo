@@ -14,9 +14,9 @@ list:
 edit notebook:
     bash scripts/page.sh edit {{ quote(notebook) }}
 
-# Serve the WASM export of a notebook on http://127.0.0.1:8080
-serve notebook slug="":
-    bash scripts/page.sh serve {{ quote(notebook) }} {{ quote(slug) }}
+# Serve the WASM export of a notebook with live reload on http://127.0.0.1:8080
+serve notebook slug="" port="8080":
+    bash scripts/page.sh serve {{ quote(notebook) }} {{ quote(slug) }} {{ quote(port) }}
 
 # Publish one page without a version or Git tag
 deploy notebook slug="":

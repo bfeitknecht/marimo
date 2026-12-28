@@ -21,7 +21,7 @@ rex new surprisal-serve --cwd (pwd) -- nix develop -c just serve surprisal
 ```
 
 Use the editor URL from the Rex terminal. Open `http://127.0.0.1:8080/surprisal/`
-on the preview host. Restart the preview after edits.
+on the preview host. The page loads again after you save the notebook.
 
 Use `uv add` for dependencies. Run `just check` to check and run all notebooks.
 Test the controls in the preview. The browser downloads Pyodide and packages
