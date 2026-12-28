@@ -17,7 +17,7 @@ Use `just edit <slug>` to create or edit a notebook. Run servers in Rex:
 
 ```nu
 rex new surprisal-edit --cwd (pwd) -- nix develop -c just edit surprisal
-rex new surprisal-preview --cwd (pwd) -- nix develop -c just preview surprisal
+rex new surprisal-serve --cwd (pwd) -- nix develop -c just serve surprisal
 ```
 
 Use the editor URL from the Rex terminal. Open `http://127.0.0.1:8080/surprisal/`

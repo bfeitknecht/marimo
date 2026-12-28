@@ -15,11 +15,14 @@
               coreutils
               just
               kubectl
-              miniserve
               nixfmt
+              prettier
               python313
               ruff
               shellcheck
+              static-web-server
+              taplo
+              treefmt
               uv
             ];
           };

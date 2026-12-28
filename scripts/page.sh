@@ -55,9 +55,9 @@ trap 'rm -r "$tmp"' EXIT
 mkdir "$tmp/$name"
 page=$tmp/$name/index.html
 uv run --locked marimo export html-wasm --single-file --mode run --no-show-code --no-execute -o "$page" -- "$app"
-if [[ $action == preview ]]; then
+if [[ $action == serve ]]; then
     echo "http://127.0.0.1:8080/$name/"
-    miniserve --index index.html --interfaces 127.0.0.1 --port 8080 "$tmp"
+    static-web-server --host 127.0.0.1 --port 8080 --root "$tmp"
     exit
 fi
 [[ $action == deploy ]] || exit 1
