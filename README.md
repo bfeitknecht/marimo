@@ -8,14 +8,16 @@ All notebooks share `pyproject.toml` and `uv.lock`.
 
 ```nu
 cd ~/Projects/marimo
-just list      # the notebook slugs
-just check     # format, lint, run each notebook
+just new study                # create a notebook in the editor
+just serve surprisal          # the page, as visitors see it
+just serve surprisal --edit   # the editor
+just check                    # everything CI runs: format, lint, each notebook
 ```
 
-Use `just edit <slug>` to create or edit a notebook. Run servers in Rex:
+Run servers in Rex:
 
 ```nu
-rex new surprisal-edit --cwd (pwd) -- nix develop -c just edit surprisal
+rex new surprisal-edit --cwd (pwd) -- nix develop -c just serve surprisal --edit
 rex new surprisal-serve --cwd (pwd) -- nix develop -c just serve surprisal
 ```
 
@@ -40,8 +42,8 @@ Pass a slug or a Python notebook path. An optional second argument overrides
 the page name.
 
 ```nu
-just deploy surprisal
-just deploy ~/Projects/study.py mnist-study
+just publish surprisal
+just publish ~/Projects/study.py mnist-study
 ```
 
 Like `exhib`, the justfile sets `KUBECONFIG` to `../infra/kubeconfig`.
@@ -59,3 +61,7 @@ The command checks the upload before it replaces the page. It does not
 create a version or Git tag.
 
 The public directory at <https://marimo.0xbf.ch/> lists all published pages.
+
+## License
+
+[MIT](LICENSE).

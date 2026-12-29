@@ -25,8 +25,8 @@
             pkgs.nixfmt
             pkgs.prettier
             pkgs.taplo
-            pkgs.ruff
             pkgs.just
+            pkgs.ruff
           ];
           text = ''exec ${pkgs.lib.getExe pkgs.treefmt} "$@"'';
         };
@@ -36,8 +36,8 @@
         default = pkgs.mkShellNoCC {
           packages = [
             (treefmt pkgs)
-            pkgs.coreutils
             pkgs.just
+            pkgs.coreutils
             pkgs.kubectl
             pkgs.python313
             pkgs.ruff

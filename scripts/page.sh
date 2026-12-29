@@ -37,7 +37,7 @@ renew_hint() {
     exit 1
 }
 
-if [[ $action == deploy ]]; then
+if [[ $action == publish ]]; then
     if [[ ! -s ${KUBECONFIG:-} || ! -r ${KUBECONFIG:-} ]]; then
         renew_hint "Missing, empty or unreadable kubeconfig: ${KUBECONFIG:-../infra/kubeconfig}"
     fi
@@ -79,7 +79,7 @@ HTML
     static-web-server --host 127.0.0.1 --port "$port" --root "$tmp"
     exit
 fi
-[[ $action == deploy ]] || exit 1
+[[ $action == publish ]] || exit 1
 export_page "$page"
 
 digest=$(sha256sum < "$page")

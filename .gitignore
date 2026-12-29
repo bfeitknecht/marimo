@@ -1,6 +1,13 @@
+# Common
+.DS_Store
 .direnv/
-.venv/
+.private/
+result
+result-*
+
+# This project
+/dist/
 .ruff_cache/
+.venv/
 __marimo__/
 __pycache__/
-dist/

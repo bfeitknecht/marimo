@@ -1,6 +1,6 @@
 [project]
 name = "marimo-pages"
-version = "0.1.0"
+version = "0.0.0"                                               # not used: the Git tag is the version
 description = "Interactive Marimo notebooks for marimo.0xbf.ch"
 readme = "README.md"
 requires-python = ">=3.12"
