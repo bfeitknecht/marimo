@@ -4,13 +4,12 @@ Each file in `notebooks/` is one page. The filename sets the URL slug.
 For example, `notebooks/surprisal.py` publishes to `https://marimo.0xbf.ch/surprisal/`.
 All notebooks share `pyproject.toml` and `uv.lock`.
 
-## Local development
+## Develop
 
 ```nu
 cd ~/Projects/marimo
-direnv allow
-uv sync --locked
-just list
+just list      # the notebook slugs
+just check     # format, lint, run each notebook
 ```
 
 Use `just edit <slug>` to create or edit a notebook. Run servers in Rex:
@@ -23,7 +22,7 @@ rex new surprisal-serve --cwd (pwd) -- nix develop -c just serve surprisal
 Use the editor URL from the Rex terminal. Open `http://127.0.0.1:8080/surprisal/`
 on the preview host. The page loads again after you save the notebook.
 
-Use `uv add` for dependencies. Run `just check` to check and run all notebooks.
+Use `uv add` for dependencies.
 Test the controls in the preview. The browser downloads Pyodide and packages
 from external hosts. Some native Python packages cannot run in WebAssembly.
 Use public URLs with CORS for data. The browser can read the notebook source.
