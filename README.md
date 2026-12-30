@@ -29,6 +29,20 @@ Test the controls in the preview. The browser downloads Pyodide and packages
 from external hosts. Some native Python packages cannot run in WebAssembly.
 Use public URLs with CORS for data. The browser can read the notebook source.
 
+## On a Colab GPU
+
+```nu
+just colab surprisal                    # a T4
+just colab ~/Projects/study.py --gpu A100
+```
+
+This starts a Colab machine, runs the editor there and connects it to your
+browser. Open the address in the terminal. Your changes come back to the local
+file every 15 seconds. Do not edit the local file at the same time.
+Press Ctrl+C, then `y`, to save and stop the machine. It costs compute units
+until then: `uvx --from google-colab-cli colab usage`. Other files on the machine
+are lost at the end. The first use asks for a Google login.
+
 ## From Hub
 
 Save the notebook at <https://marimohub.internal/>. Click **Deploy** in the

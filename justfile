@@ -13,6 +13,12 @@ default:
 serve notebook slug="" port="8080" edit="":
     bash scripts/page.sh {{ if edit == "" { "serve" } else { "edit" } }} {{ quote(notebook) }} {{ quote(slug) }} {{ quote(port) }}
 
+# Edit a notebook on a Google Colab GPU. It costs compute units. --gpu none, T4, L4, G4, A100 or H100
+[arg("gpu", long)]
+[arg("port", long)]
+colab notebook gpu="T4" port="2718":
+    bash scripts/colab.sh {{ quote(notebook) }} {{ quote(gpu) }} {{ quote(port) }}
+
 # Create a notebook in the editor
 new notebook: (serve notebook "" "" "yes")
 
